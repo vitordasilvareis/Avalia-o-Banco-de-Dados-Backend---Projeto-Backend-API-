@@ -1,34 +1,35 @@
-// Importa o framework Express (instalado com: npm install express)
 import express from "express";
-
-// Cria a aplicação: a variável app dá acesso aos métodos do Express
 const app = express();
-
-// Controle de entrada: libera a leitura de JSON vindo no corpo (body) da requisição
 app.use(express.json());
-
-// "Banco de dados" em memória: o sistema começa com um array vazio
 let usuarios = [];
-
-// Rota de SAÍDA de dados (GET) -> retorna a lista de usuários para o front-end
 app.get("/usuarios", (req, res) => {
-  res.status(200).json(usuarios);
+  const nomeBusca = req.query.nome;
+  if(nomeBusca){
+    const nomes = usuario.filter((i)=>{
+      return i.nome.toLowerCase().includes(nomeBusca.toLowerCase()); 
+    })
+    return res.status(200).json(nomes);
+  }  
+  res.json([...usuario]);
 });
-
-// Rota de ENTRADA de dados (POST) -> recebe um usuário pelo body
 app.post("/usuarios", (req, res) => {
-  console.log(req.body); // mostra no console o que chegou pelo corpo
-
-  usuarios.push(req.body); // adiciona o novo objeto no array
-
-  // 201 = criado com sucesso
-  res.status(201).json({
-    mensagem: "Cliente cadastrado",
-    usuarios,
-  });
+  console.log(req.body);
+  usuarios.push(req.body);
+  res.status(201).json({mensagem: "Cliente cadastrado!"});
 });
-
-// Liga o servidor na porta 3000
+app.delete('/usuarios/:id',(req,res)=>{
+  const idDelete = parseInt(req.params.id);
+  console.log(idDelete);
+  const index = usuario.findIndex((i)=>{
+    return i.id == idDelete;
+  })
+  if(index==-1){
+    return res.status(404).json({msg:"id não encontrado!"});
+  }
+  usuario.splice(index,1);
+  return res.status(200).json({msg:"usuario excluido!"})
+})
 app.listen(3000, () => {
-  console.log("Servidor rodando em http://localhost:3000");
-});
+  console.log("Servidor Rodando!");
+})
+// http://localhost:3000;
